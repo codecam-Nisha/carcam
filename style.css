@@ -1,0 +1,1197 @@
+/* =========================================================
+   CARGUIDE AI
+   PROFESSIONAL CHAT INTERFACE
+========================================================= */
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+
+body {
+    font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    background:
+        #020817;
+
+    color: #e5eefc;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   APP
+========================================================= */
+
+.app {
+    display: flex;
+
+    width: 100%;
+    height: 100vh;
+
+    background:
+        radial-gradient(
+            circle at 70% 15%,
+            rgba(17, 64, 120, 0.12),
+            transparent 35%
+        ),
+        #020817;
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 34px 22px 24px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #071426 0%,
+            #04101f 100%
+        );
+
+    border-right:
+        1px solid rgba(80, 130, 190, 0.18);
+}
+
+
+/* =========================================================
+   BRAND
+========================================================= */
+
+.brand {
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 4px 4px 0;
+}
+
+
+.brand-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 17px;
+
+    font-size: 28px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #0878ed,
+            #1159bd
+        );
+
+    box-shadow:
+        0 12px 35px rgba(0, 102, 255, 0.22);
+}
+
+
+.brand-text h1 {
+    font-size: 22px;
+
+    line-height: 1.1;
+
+    font-weight: 750;
+
+    color: #f8fbff;
+}
+
+
+.brand-text span {
+    display: block;
+
+    margin-top: 6px;
+
+    font-size: 13px;
+
+    color: #7ea0c8;
+}
+
+
+/* =========================================================
+   SIDEBAR TITLE
+========================================================= */
+
+.side-title {
+    margin-top: 58px;
+    margin-bottom: 18px;
+
+    padding-left: 7px;
+
+    font-size: 12px;
+
+    letter-spacing: 2px;
+
+    color: #7290b7;
+}
+
+
+/* =========================================================
+   SIDEBAR BUTTONS
+========================================================= */
+
+.side-item {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 14px 13px;
+
+    margin-bottom: 7px;
+
+    border: 0;
+
+    border-radius: 11px;
+
+    background: transparent;
+
+    color: #c7d9ef;
+
+    font-size: 15px;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+.side-item:hover {
+    background: rgba(33, 115, 211, 0.10);
+
+    color: #ffffff;
+
+    transform: translateX(2px);
+}
+
+
+.side-item.active {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(24, 113, 220, 0.16),
+            rgba(24, 113, 220, 0.04)
+        );
+
+    color: #ffffff;
+}
+
+
+.side-icon {
+    width: 24px;
+
+    text-align: center;
+
+    font-size: 18px;
+}
+
+
+/* =========================================================
+   SIDEBAR BOTTOM
+========================================================= */
+
+.sidebar-bottom {
+    margin-top: auto;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 10px 7px;
+
+    color: #62b6ff;
+
+    font-size: 14px;
+}
+
+
+.online-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #20e59a;
+
+    box-shadow:
+        0 0 12px rgba(32, 229, 154, 0.65);
+
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.main {
+    position: relative;
+
+    flex: 1;
+
+    min-width: 0;
+
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.header {
+    height: 100px;
+
+    min-height: 100px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 40px;
+
+    border-bottom:
+        1px solid rgba(84, 128, 176, 0.18);
+
+    background:
+        rgba(2, 8, 23, 0.92);
+
+    backdrop-filter: blur(12px);
+
+    z-index: 10;
+}
+
+
+.header h2 {
+    font-size: 24px;
+
+    font-weight: 750;
+
+    color: #f6f9ff;
+}
+
+
+.header p {
+    margin-top: 7px;
+
+    font-size: 14px;
+
+    color: #6f8caf;
+}
+
+
+.status {
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 10px 15px;
+
+    border:
+        1px solid rgba(20, 214, 153, 0.32);
+
+    border-radius: 999px;
+
+    color: #6ff2bf;
+
+    font-size: 13px;
+
+    background:
+        rgba(10, 80, 60, 0.10);
+}
+
+
+/* =========================================================
+   CHAT
+========================================================= */
+
+.chat {
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    overflow-x: hidden;
+
+    padding:
+        34px
+        48px
+        180px;
+
+    scroll-behavior: smooth;
+}
+
+
+/* Scrollbar */
+
+.chat::-webkit-scrollbar {
+    width: 8px;
+}
+
+
+.chat::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+.chat::-webkit-scrollbar-thumb {
+    background: #172b45;
+
+    border-radius: 999px;
+}
+
+
+/* =========================================================
+   WELCOME
+========================================================= */
+
+.welcome {
+    min-height: 60vh;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    padding: 40px;
+}
+
+
+.welcome-icon {
+    width: 72px;
+    height: 72px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 22px;
+
+    border-radius: 22px;
+
+    background:
+        rgba(13, 91, 176, 0.18);
+
+    font-size: 35px;
+
+    box-shadow:
+        0 15px 45px rgba(0, 93, 190, 0.14);
+}
+
+
+.welcome h2 {
+    font-size: 31px;
+
+    color: #f4f8ff;
+}
+
+
+.welcome p {
+    max-width: 700px;
+
+    margin-top: 13px;
+
+    font-size: 16px;
+
+    line-height: 1.7;
+
+    color: #7594bb;
+}
+
+
+/* =========================================================
+   MESSAGE ROW
+========================================================= */
+
+.message-row {
+    display: flex;
+
+    width: 100%;
+
+    margin-bottom: 24px;
+
+    animation:
+        messageAppear 0.25s ease;
+}
+
+
+@keyframes messageAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* USER */
+
+.message-row.user {
+    justify-content: flex-end;
+}
+
+
+/* AI */
+
+.message-row.ai {
+    justify-content: flex-start;
+}
+
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+.message {
+    position: relative;
+
+    max-width: min(820px, 78%);
+
+    padding: 17px 19px 12px;
+
+    border-radius: 16px;
+
+    border:
+        1px solid rgba(84, 126, 170, 0.20);
+
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.12);
+}
+
+
+/* USER MESSAGE */
+
+.user-message {
+    background:
+        linear-gradient(
+            145deg,
+            #147ee5,
+            #116bc5
+        );
+
+    border:
+        1px solid rgba(65, 164, 255, 0.40);
+
+    border-bottom-right-radius: 5px;
+}
+
+
+/* AI MESSAGE */
+
+.ai-message {
+    background:
+        linear-gradient(
+            145deg,
+            #101e31,
+            #0c192a
+        );
+
+    border-bottom-left-radius: 5px;
+}
+
+
+/* =========================================================
+   MESSAGE NAME
+========================================================= */
+
+.message-name {
+    margin-bottom: 9px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    color: #65b8ff;
+}
+
+
+.user-message .message-name {
+    color: #d8ecff;
+}
+
+
+/* =========================================================
+   MESSAGE TEXT
+========================================================= */
+
+.message-text {
+    white-space: pre-wrap;
+
+    word-break: break-word;
+
+    font-size: 15px;
+
+    line-height: 1.72;
+
+    color: #edf5ff;
+}
+
+
+/* =========================================================
+   MESSAGE TOOLS
+========================================================= */
+
+.message-tools {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    margin-top: 13px;
+
+    padding-top: 11px;
+
+    border-top:
+        1px solid rgba(120, 160, 200, 0.14);
+}
+
+
+.tool-button {
+    border:
+        1px solid rgba(95, 143, 190, 0.28);
+
+    background:
+        rgba(4, 13, 26, 0.45);
+
+    color: #b7cce4;
+
+    padding: 7px 10px;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+
+    cursor: pointer;
+
+    transition: all 0.18s ease;
+}
+
+
+.tool-button:hover {
+    background:
+        rgba(35, 115, 205, 0.20);
+
+    color: white;
+
+    border-color:
+        rgba(70, 157, 240, 0.45);
+}
+
+
+.tool-button.active {
+    background:
+        rgba(20, 133, 226, 0.25);
+
+    color: #70c2ff;
+
+    border-color:
+        rgba(65, 163, 244, 0.55);
+}
+
+
+/* =========================================================
+   EDIT MODE
+========================================================= */
+
+.edit-textarea {
+    width: 100%;
+
+    min-height: 110px;
+
+    resize: vertical;
+
+    padding: 12px;
+
+    border:
+        1px solid #287ed0;
+
+    border-radius: 10px;
+
+    outline: none;
+
+    background: #071426;
+
+    color: #edf6ff;
+
+    font-family: inherit;
+
+    font-size: 15px;
+
+    line-height: 1.6;
+}
+
+
+.edit-actions {
+    display: flex;
+
+    gap: 8px;
+
+    margin-top: 10px;
+}
+
+
+.edit-save,
+.edit-cancel {
+    border: 0;
+
+    border-radius: 8px;
+
+    padding: 8px 13px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+}
+
+
+.edit-save {
+    background: #147ee5;
+
+    color: white;
+}
+
+
+.edit-cancel {
+    background: #1a2b40;
+
+    color: #c3d5e8;
+}
+
+
+/* =========================================================
+   TYPING
+========================================================= */
+
+.typing {
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 5px 0;
+}
+
+
+.typing span {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #6ba9df;
+
+    animation:
+        typingBounce 1.1s infinite;
+}
+
+
+.typing span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+
+.typing span:nth-child(3) {
+    animation-delay: 0.30s;
+}
+
+
+@keyframes typingBounce {
+
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.5;
+    }
+
+    30% {
+        transform: translateY(-4px);
+        opacity: 1;
+    }
+
+}
+
+
+/* =========================================================
+   COMPOSER AREA
+========================================================= */
+
+.composer-area {
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    padding:
+        16px
+        48px
+        24px;
+
+    background:
+        linear-gradient(
+            to top,
+            #020817 70%,
+            rgba(2, 8, 23, 0)
+        );
+
+    z-index: 20;
+}
+
+
+/* =========================================================
+   ATTACHMENT PREVIEW
+========================================================= */
+
+.attachment-preview {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    max-width: 1000px;
+
+    margin: 0 auto 9px;
+}
+
+
+.attachment-item {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 7px 10px;
+
+    border:
+        1px solid rgba(86, 135, 182, 0.28);
+
+    border-radius: 10px;
+
+    background: #0d1c30;
+
+    color: #c9ddf2;
+
+    font-size: 12px;
+}
+
+
+.attachment-remove {
+    border: 0;
+
+    background: transparent;
+
+    color: #819bb7;
+
+    cursor: pointer;
+
+    font-size: 15px;
+}
+
+
+.attachment-remove:hover {
+    color: #ff6e78;
+}
+
+
+/* =========================================================
+   COMPOSER
+========================================================= */
+
+.composer {
+    width: min(1100px, 100%);
+
+    min-height: 72px;
+
+    margin: 0 auto;
+
+    display: flex;
+
+    align-items: flex-end;
+
+    gap: 10px;
+
+    padding: 10px 10px 10px 12px;
+
+    border:
+        1px solid rgba(53, 131, 218, 0.45);
+
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #0b1b2e,
+            #09172a
+        );
+
+    box-shadow:
+        0 15px 50px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.composer:focus-within {
+    border-color:
+        rgba(55, 157, 255, 0.78);
+
+    box-shadow:
+        0 0 0 3px rgba(20, 113, 215, 0.10),
+        0 15px 50px rgba(0, 0, 0, 0.28);
+}
+
+
+/* =========================================================
+   TEXTAREA
+========================================================= */
+
+#messageInput {
+    flex: 1;
+
+    width: 100%;
+
+    min-width: 0;
+
+    min-height: 48px;
+
+    max-height: 180px;
+
+    padding: 13px 7px;
+
+    resize: none;
+
+    overflow-y: auto;
+
+    border: 0;
+
+    outline: none;
+
+    background: transparent;
+
+    color: #f0f7ff;
+
+    font-family: inherit;
+
+    font-size: 16px;
+
+    line-height: 1.55;
+}
+
+
+#messageInput::placeholder {
+    color: #6d88aa;
+}
+
+
+#messageInput::-webkit-scrollbar {
+    width: 5px;
+}
+
+
+#messageInput::-webkit-scrollbar-thumb {
+    background: #263e5b;
+
+    border-radius: 999px;
+}
+
+
+/* =========================================================
+   ICON BUTTON
+========================================================= */
+
+.icon-button {
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    border: 0;
+
+    border-radius: 13px;
+
+    background:
+        #13243a;
+
+    color: #b6cce3;
+
+    font-size: 21px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+.icon-button:hover {
+    background: #1a3453;
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   SEND BUTTON
+========================================================= */
+
+.send-button {
+    width: 52px;
+    height: 52px;
+
+    flex-shrink: 0;
+
+    border: 0;
+
+    border-radius: 14px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background:
+        linear-gradient(
+            145deg,
+            #1688ee,
+            #0870d8
+        );
+
+    color: white;
+
+    font-size: 25px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 8px 22px rgba(0, 115, 230, 0.22);
+
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease;
+}
+
+
+.send-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 11px 28px rgba(0, 115, 230, 0.35);
+}
+
+
+.send-button:active {
+    transform: translateY(0);
+}
+
+
+.send-button:disabled {
+    opacity: 0.45;
+
+    cursor: not-allowed;
+
+    transform: none;
+}
+
+
+/* =========================================================
+   HELP
+========================================================= */
+
+.composer-help {
+    text-align: center;
+
+    margin-top: 8px;
+
+    font-size: 11px;
+
+    color: #587392;
+}
+
+
+.composer-help span {
+    margin: 0 4px;
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.error-message {
+    color: #ffb5bb;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        width: 230px;
+        min-width: 230px;
+    }
+
+    .chat {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .composer-area {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        display: none;
+    }
+
+    .header {
+        height: 82px;
+        min-height: 82px;
+
+        padding: 0 18px;
+    }
+
+    .header h2 {
+        font-size: 19px;
+    }
+
+    .header p {
+        font-size: 12px;
+    }
+
+    .status {
+        padding: 8px 10px;
+    }
+
+    .chat {
+        padding:
+            20px
+            15px
+            170px;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    .composer-area {
+        padding:
+            10px
+            10px
+            16px;
+    }
+
+    .composer {
+        min-height: 64px;
+
+        border-radius: 15px;
+    }
+
+    #messageInput {
+        font-size: 15px;
+    }
+
+    .icon-button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .send-button {
+        width: 46px;
+        height: 46px;
+    }
+
+    .welcome h2 {
+        font-size: 24px;
+    }
+
+    .welcome p {
+        font-size: 14px;
+    }
+
+}
