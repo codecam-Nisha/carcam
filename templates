@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>CarGuide AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+
+<body>
+
+<div class="app">
+
+    <!-- =========================================
+         SIDEBAR
+    ========================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🚘
+            </div>
+
+            <div class="brand-text">
+
+                <h1>CarGuide AI</h1>
+
+                <span>
+                    Automobile Intelligence
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="side-title">
+            AI GUIDANCE
+        </div>
+
+
+        <button
+            class="side-item active"
+            type="button"
+        >
+            <span class="side-icon">🚗</span>
+            <span>Car Models</span>
+        </button>
+
+
+        <button
+            class="side-item"
+            type="button"
+        >
+            <span class="side-icon">📈</span>
+            <span>Market Demand</span>
+        </button>
+
+
+        <button
+            class="side-item"
+            type="button"
+        >
+            <span class="side-icon">💡</span>
+            <span>Suggestions</span>
+        </button>
+
+
+        <button
+            class="side-item"
+            type="button"
+        >
+            <span class="side-icon">🌐</span>
+            <span>Import / Export</span>
+        </button>
+
+
+        <div class="sidebar-bottom">
+
+            <span class="online-dot"></span>
+
+            <span>
+                AI System Online
+            </span>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =========================================
+         MAIN
+    ========================================== -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="header">
+
+            <div>
+
+                <h2>
+                    Car Guidance Assistant
+                </h2>
+
+                <p>
+                    Research car models, demand and market opportunities
+                </p>
+
+            </div>
+
+
+            <div class="status">
+
+                <span class="online-dot"></span>
+
+                <span>
+                    Online
+                </span>
+
+            </div>
+
+        </header>
+
+
+        <!-- =====================================
+             CHAT
+        ====================================== -->
+
+        <section
+            id="chat"
+            class="chat"
+        >
+
+            <!-- WELCOME -->
+
+            <div
+                id="welcome"
+                class="welcome"
+            >
+
+                <div class="welcome-icon">
+                    🚘
+                </div>
+
+                <h2>
+                    Welcome to CarGuide AI
+                </h2>
+
+                <p>
+                    Ask me anything about cars, buying,
+                    specifications, mileage, EVs,
+                    market demand and more.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             COMPOSER
+        ====================================== -->
+
+        <div class="composer-area">
+
+
+            <!-- ATTACHMENT PREVIEW -->
+
+            <div
+                id="attachmentPreview"
+                class="attachment-preview"
+            ></div>
+
+
+            <div class="composer">
+
+
+                <!-- ATTACH -->
+
+                <button
+                    id="attachBtn"
+                    type="button"
+                    class="icon-button"
+                    title="Attach photos, videos or files"
+                >
+                    📎
+                </button>
+
+
+                <input
+                    id="fileInput"
+                    type="file"
+                    hidden
+                    multiple
+                    accept="
+                        image/*,
+                        video/*,
+                        audio/*,
+                        .pdf,
+                        .txt,
+                        .csv,
+                        .doc,
+                        .docx,
+                        .xls,
+                        .xlsx
+                    "
+                >
+
+
+                <!-- TEXT INPUT -->
+
+                <textarea
+                    id="messageInput"
+                    rows="1"
+                    autocomplete="off"
+                    spellcheck="true"
+                    placeholder="Ask about a car model, specifications, mileage, EVs, market demand..."
+                ></textarea>
+
+
+                <!-- SEND -->
+
+                <button
+                    id="sendBtn"
+                    type="button"
+                    class="send-button"
+                    title="Send message"
+                >
+                    ➤
+                </button>
+
+            </div>
+
+
+            <div class="composer-help">
+
+                Enter to send
+                <span>·</span>
+                Shift + Enter for a new line
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script
+    src="{{ url_for('static', filename='script.js') }}"
+    defer
+></script>
+
+</body>
+
+</html>
