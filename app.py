@@ -1,277 +1,390 @@
-import os
-import re
-import requests
-
 from flask import Flask, render_template, request, jsonify
+import requests
+import time
+import os
+
 from dotenv import load_dotenv
-
-import firebase_admin
-from firebase_admin import credentials, firestore
-
-from chatbot_config import SYSTEM_PROMPT
-
 
 load_dotenv()
 
-
 app = Flask(__name__)
 
-
-# =========================================================
-# FIREBASE INITIALIZATION
-# =========================================================
-
-firebase_initialized = False
-db = None
-
-try:
-    firebase_config = {
-        "type": "service_account",
-        "project_id": os.getenv("FIREBASE_PROJECT_ID"),
-        "private_key_id": os.getenv("FIREBASE_PRIVATE_KEY_ID"),
-        "private_key": os.getenv("FIREBASE_PRIVATE_KEY", "").replace("\\n", "\n"),
-        "client_email": os.getenv("FIREBASE_CLIENT_EMAIL"),
-        "client_id": os.getenv("FIREBASE_CLIENT_ID"),
-        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-        "token_uri": "https://oauth2.googleapis.com/token",
-        "auth_provider_x509_cert_url":
-            "https://www.googleapis.com/oauth2/v1/certs",
-        "client_x509_cert_url": ""
-    }
-
-    cred = credentials.Certificate(firebase_config)
-
-    firebase_admin.initialize_app(cred)
-
-    db = firestore.client()
-
-    firebase_initialized = True
-
-except Exception as error:
-    print("Firebase initialization warning:", error)
-
-
-# =========================================================
+# ==========================================
 # GEMINI CONFIGURATION
-# =========================================================
+# ==========================================
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-GEMINI_MODEL = "gemini-3.6-flash"
-
 GEMINI_URL = (
-    f"https://generativelanguage.googleapis.com/v1beta/models/"
-    f"{GEMINI_MODEL}:generateContent"
+    "https://generativelanguage.googleapis.com/"
+    "v1beta/models/gemini-3.6-flash:generateContent"
 )
 
+# ==========================================
+# AI SYSTEM INSTRUCTION
+# ==========================================
 
-# =========================================================
-# TEXT CLEANING
-# =========================================================
+SYSTEM_INSTRUCTION = """
+You are CarGuide AI, a professional automobile guidance assistant.
 
-def clean_ai_response(text):
-    """
-    Removes unwanted markdown formatting and
-    produces cleaner chatbot text.
-    """
+You help users with:
+- Car models
+- Car specifications
+- Mileage
+- Petrol, diesel, CNG and EV cars
+- Electric vehicles
+- Car comparisons
+- Buying guidance
+- Maintenance
+- Features
+- Safety
+- Performance
+- Market demand
+- Import and export
+- Automobile technology
 
-    if not text:
-        return "I could not generate an answer."
+Answer clearly and naturally like a professional AI assistant.
 
-    text = text.replace("###", "")
-    text = text.replace("##", "")
-    text = text.replace("#", "")
+Do not use unnecessary markdown symbols such as # or *.
 
-    text = text.replace("**", "")
-    text = text.replace("__", "")
+Use headings, paragraphs and simple bullet points when useful.
 
-    text = re.sub(r"`+", "", text)
-
-    text = re.sub(r"\n\s*\n\s*\n+", "\n\n", text)
-
-    return text.strip()
-
-
-# =========================================================
-# AI FUNCTION
-# =========================================================
-
-def generate_ai_answer(user_message, previous_messages=None):
-
-    if not GEMINI_API_KEY:
-        return (
-            "The AI service is not configured yet. "
-            "Please add your GEMINI_API_KEY to the .env file."
-        )
-
-    previous_messages = previous_messages or []
-
-    conversation = ""
-
-    for message in previous_messages[-8:]:
-        role = message.get("role", "user")
-        content = message.get("content", "")
-
-        conversation += f"{role.upper()}: {content}\n"
-
-    prompt = f"""
-{SYSTEM_PROMPT}
-
-Previous conversation:
-{conversation}
-
-Current user question:
-{user_message}
-
-Answer only the current question.
-
-Give one complete, properly structured response.
-Do not generate several independent answers.
+If the user asks something unrelated to cars, politely explain that
+you specialize in automobile guidance.
 """
 
+# ==========================================
+# GET AI RESPONSE
+# ==========================================
+
+def get_ai_response(message):
+
+    if not GEMINI_API_KEY:
+        raise RuntimeError(
+            "GEMINI_API_KEY is not configured."
+        )
+
     payload = {
+        "system_instruction": {
+            "parts": [
+                {
+                    "text": SYSTEM_INSTRUCTION
+                }
+            ]
+        },
+
         "contents": [
             {
+                "role": "user",
                 "parts": [
                     {
-                        "text": prompt
+                        "text": message
                     }
                 ]
             }
         ],
+
         "generationConfig": {
-            "temperature": 0.4,
-            "maxOutputTokens": 1200
+            "temperature": 0.7,
+            "maxOutputTokens": 2048
         }
     }
 
-    try:
+    headers = {
+        "Content-Type": "application/json"
+    }
 
-        response = requests.post(
-            GEMINI_URL,
-            params={
-                "key": GEMINI_API_KEY
-            },
-            json=payload,
-            timeout=60
-        )
+    max_attempts = 3
+    last_error = None
 
-        response.raise_for_status()
-
-        data = response.json()
-
-        answer = (
-            data["candidates"][0]["content"]["parts"][0]["text"]
-        )
-
-        return clean_ai_response(answer)
-
-    except requests.exceptions.RequestException as error:
-
-        print("AI request error:", error)
-
-        return (
-            "I couldn't connect to the AI service right now. "
-            "Please check your API configuration and try again."
-        )
-
-    except (KeyError, IndexError):
-
-        return (
-            "The AI service returned an unexpected response. "
-            "Please try asking the question again."
-        )
-
-
-# =========================================================
-# HOME PAGE
-# =========================================================
-
-@app.route("/")
-def home():
-
-    return render_template("index.html")
-
-
-# =========================================================
-# CHAT API
-# =========================================================
-
-@app.route("/api/chat", methods=["POST"])
-def chat():
-
-    data = request.get_json(silent=True) or {}
-
-    user_message = data.get("message", "").strip()
-
-    user_id = data.get("user_id", "anonymous")
-
-    previous_messages = data.get("history", [])
-
-    if not user_message:
-
-        return jsonify({
-            "success": False,
-            "error": "Please enter a question."
-        }), 400
-
-    # -----------------------------------------------------
-    # Generate ONE answer
-    # -----------------------------------------------------
-
-    answer = generate_ai_answer(
-        user_message,
-        previous_messages
-    )
-
-    # -----------------------------------------------------
-    # Save conversation to Firestore
-    # -----------------------------------------------------
-
-    if firebase_initialized and db:
+    for attempt in range(max_attempts):
 
         try:
 
-            db.collection("car_chat_history").add({
-                "user_id": user_id,
-                "question": user_message,
-                "answer": answer,
-                "created_at": firestore.SERVER_TIMESTAMP
-            })
+            print(
+                f"Gemini request "
+                f"{attempt + 1}/{max_attempts}"
+            )
 
-        except Exception as error:
+            response = requests.post(
+                GEMINI_URL,
 
-            print("Firestore save error:", error)
+                params={
+                    "key": GEMINI_API_KEY
+                },
 
-    return jsonify({
-        "success": True,
-        "question": user_message,
-        "answer": answer
-    })
+                headers=headers,
+
+                json=payload,
+
+                timeout=60
+            )
+
+            print(
+                "Gemini status:",
+                response.status_code
+            )
+
+            # ==================================
+            # SUCCESS
+            # ==================================
+
+            if response.ok:
+
+                data = response.json()
+
+                candidates = data.get(
+                    "candidates",
+                    []
+                )
+
+                if not candidates:
+                    raise RuntimeError(
+                        "Gemini returned no candidates."
+                    )
+
+                parts = (
+                    candidates[0]
+                    .get("content", {})
+                    .get("parts", [])
+                )
+
+                answer_parts = []
+
+                for part in parts:
+
+                    text = part.get(
+                        "text",
+                        ""
+                    )
+
+                    if text:
+                        answer_parts.append(text)
+
+                answer = "\n".join(
+                    answer_parts
+                ).strip()
+
+                if not answer:
+                    raise RuntimeError(
+                        "Gemini returned an empty answer."
+                    )
+
+                return answer
+
+            # ==================================
+            # TEMPORARY ERRORS
+            # ==================================
+
+            if response.status_code in (
+                429,
+                500,
+                502,
+                503,
+                504
+            ):
+
+                try:
+
+                    error_data = response.json()
+
+                except Exception:
+
+                    error_data = {}
+
+                last_error = error_data.get(
+                    "error",
+                    {}
+                )
+
+                print(
+                    "Temporary Gemini error:",
+                    last_error
+                )
+
+                if attempt < max_attempts - 1:
+
+                    wait_time = 2 ** attempt
+
+                    print(
+                        f"Retrying in "
+                        f"{wait_time} seconds..."
+                    )
+
+                    time.sleep(
+                        wait_time
+                    )
+
+                    continue
+
+                raise RuntimeError(
+                    "The Gemini service is temporarily busy. "
+                    "Please try again in a few seconds."
+                )
+
+            # ==================================
+            # API KEY ERRORS
+            # ==================================
+
+            if response.status_code in (
+                401,
+                403
+            ):
+
+                raise RuntimeError(
+                    "Gemini API key is invalid "
+                    "or does not have access."
+                )
+
+            # ==================================
+            # OTHER GEMINI ERRORS
+            # ==================================
+
+            try:
+
+                error_data = response.json()
+
+                error_message = (
+                    error_data
+                    .get("error", {})
+                    .get(
+                        "message",
+                        "Unknown Gemini error."
+                    )
+                )
+
+            except Exception:
+
+                error_message = response.text
+
+            raise RuntimeError(
+                f"Gemini API error "
+                f"{response.status_code}: "
+                f"{error_message}"
+            )
+
+        # ======================================
+        # TIMEOUT
+        # ======================================
+
+        except requests.Timeout:
+
+            last_error = (
+                "Gemini request timed out."
+            )
+
+            if attempt < max_attempts - 1:
+
+                time.sleep(
+                    2 ** attempt
+                )
+
+                continue
+
+        # ======================================
+        # CONNECTION ERROR
+        # ======================================
+
+        except requests.RequestException as e:
+
+            last_error = str(e)
+
+            if attempt < max_attempts - 1:
+
+                time.sleep(
+                    2 ** attempt
+                )
+
+                continue
+
+        except RuntimeError:
+
+            raise
+
+    raise RuntimeError(
+        str(last_error)
+    )
 
 
-# =========================================================
-# HEALTH CHECK
-# =========================================================
+# ==========================================
+# HOME PAGE
+# ==========================================
 
-@app.route("/health")
-def health():
+@app.route("/")
+def index():
 
-    return jsonify({
-        "status": "running",
-        "firebase": firebase_initialized,
-        "ai": bool(GEMINI_API_KEY)
-    })
+    return render_template(
+        "index.html"
+    )
 
 
-# =========================================================
-# RUN APPLICATION
-# =========================================================
+# ==========================================
+# CHAT API
+# ==========================================
+
+@app.route(
+    "/api/chat",
+    methods=["POST"]
+)
+def chat():
+
+    message = request.form.get(
+        "message",
+        ""
+    ).strip()
+
+    if not message:
+
+        return jsonify({
+            "error": "Please enter a message."
+        }), 400
+
+    try:
+
+        answer = get_ai_response(
+            message
+        )
+
+        return jsonify({
+            "answer": answer
+        })
+
+    except Exception as e:
+
+        print(
+            "AI ERROR:",
+            repr(e)
+        )
+
+        error_text = str(e)
+
+        if (
+            "503" in error_text
+            or
+            "UNAVAILABLE" in error_text
+        ):
+
+            return jsonify({
+                "error":
+                    "The AI model is temporarily busy. "
+                    "Please try again in a few seconds."
+            }), 503
+
+        return jsonify({
+            "error":
+                "AI service error: "
+                + error_text
+        }), 500
+
+
+# ==========================================
+# RUN SERVER
+# ==========================================
 
 if __name__ == "__main__":
 
     app.run(
-        host="0.0.0.0",
-        port=5000,
-        debug=True
+        debug=True,
+        host="127.0.0.1",
+        port=5000
     )
